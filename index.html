@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>🚀 Misión: Maestros de las Tablas</title>
+
+  <!-- PWA & iOS Safari Meta Tags -->
+  <meta name="description" content="App espacial para dominar las tablas de multiplicar del 1 al 10 con trucos maestros, modo montaña, contrarreloj y panel para papás.">
+  <meta name="theme-color" content="#0b1128" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tablas 🚀">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Icons & Manifest (rutas relativas para GitHub Pages) -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — MODO ESPACIAL OSCURO (DEFAULT) Y CLARO
+       ============================================================ */
+    :root,
+    [data-theme="dark"] {
+      --bg-grad: radial-gradient(circle at 20% 15%, #1e296b 0%, #0d1333 48%, #070a1c 100%);
+      --surface: rgba(20, 29, 68, 0.82);
+      --surface-solid: #151e45;
+      --surface-elevated: rgba(30, 42, 92, 0.9);
+      --surface-subtle: rgba(255, 255, 255, 0.07);
+      --border: rgba(148, 163, 255, 0.22);
+      --border-strong: rgba(148, 163, 255, 0.42);
+      --text: #f8fafc;
+      --text-muted: #a5b4fc;
+      --text-dim: #7c8db5;
+      --primary: #38bdf8;
+      --primary-strong: #0284c7;
+      --accent: #facc15;
+      --accent-warm: #f97316;
+      --xp: #a855f7;
+      --xp-glow: rgba(168, 85, 247, 0.55);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.16);
+      --key-bg: rgba(30, 41, 86, 0.92);
+      --key-active: rgba(56, 189, 248, 0.28);
+      --key-border: rgba(148, 163, 255, 0.26);
+      --key-shadow: 0 4px 0 rgba(4, 7, 22, 0.65);
+      --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --star-opacity: 0.85;
+      --modal-backdrop: rgba(4, 7, 22, 0.78);
+    }
+
+    [data-theme="light"] {
+      --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 52%, #f5f3ff 100%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-elevated: #f8fafc;
+      --surface-subtle: rgba(30, 58, 138, 0.06);
+      --border: rgba(59, 130, 246, 0.2);
+      --border-strong: rgba(59, 130, 246, 0.42);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --primary: #2563eb;
+      --primary-strong: #1d4ed8;
+      --accent: #d97706;
+      --accent-warm: #ea580c;
+      --xp: #9333ea;
+      --xp-glow: rgba(147, 51, 234, 0.35);
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.14);
+      --danger: #e11d48;
+      --danger-bg: rgba(225, 29, 72, 0.12);
+      --key-bg: #ffffff;
+      --key-active: #dbeafe;
+      --key-border: rgba(148, 163, 184, 0.42);
+      --key-shadow: 0 4px 0 rgba(148, 163, 184, 0.45);
+      --card-shadow: 0 10px 28px rgba(30, 64, 175, 0.12);
+      --star-opacity: 0.12;
+      --modal-backdrop: rgba(15, 23, 42, 0.58);
+    }
+
+    /* ============================================================
+       RESET & ZERO-SCROLL VIEWPORT LOCK
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Subtle pure-CSS cosmic starfield */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--star-opacity);
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, #fef08a, transparent),
+        radial-gradient(1.5px 1.5px at 84% 14%, #bae6fd, transparent),
+        radial-gradient(2px 2px at 68% 36%, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 26% 62%, #c4b5fd, transparent),
+        radial-gradient(2px 2px at 90% 72%, #fef08a, transparent),
+        radial-gradient(1.5px 1.5px at 42% 88%, #bae6fd, transparent),
+        radial-gradient(1.5px 1.5px at 8% 82%, #ffffff, transparent),
+        radial-gradient(2px 2px at 54% 10%, #fde047, transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: calc(var(--star-opacity) * 0.65); }
+      100% { opacity: var(--star-opacity); }
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 950;
+    }
+
+    /* ============================================================
+       MAIN APP SHELL (FITS 100% ON SCREEN WITHOUT SCROLL)
+       ============================================================ */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1.1dvh, 12px);
+    }
+
+    @media (min-width: 600px) and (min-height: 760px) {
+      .app-shell {
+        padding-top: 16px;
+        padding-bottom: 16px;
+      }
+    }
+
+    /* ============================================================
+       FLOATING UPDATE BANNER (NON-INTRUSIVE)
+       ============================================================ */
+    .update-banner {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      z-index: 900;
+      width: calc(100% - 24px);
+      max-width: 476px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .update-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .update-banner-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+      flex: 1;
+    }
+    .update-banner-text small {
+      display: block;
+      font-weight: 500;
+      opacity: 0.88;
+      font-size: 0.74rem;
+    }
+    .btn-update-now {
+      background: #facc15;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-update-now:active { transform: scale(0.95); }
+    .btn-update-close {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       1. TOP BAR (PLAYER CHIP + ICON ACTIONS)
+       ============================================================ */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .player-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px 5px 7px;
+      cursor: pointer;
+      min-width: 0;
+      max-width: 62%;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.15s ease;
+    }
+    .player-chip:active { transform: scale(0.97); }
+    .player-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .player-meta {
+      min-width: 0;
+      text-align: left;
+    }
+    .player-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .player-rank {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.2s;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn .notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #facc15;
+      border: 2px solid var(--surface-solid);
+      display: none;
+    }
+    .icon-btn.has-notif .notif-dot { display: block; }
+
+    /* ============================================================
+       2. MISSION & HUD STRIP (COMPACT CONTROLS + STATS + XP/TIMER)
+       ============================================================ */
+    .hud-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(8px, 1.2dvh, 11px) 12px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 0.9dvh, 9px);
+      flex-shrink: 0;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mission-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .pill-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.2s;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.mode-timed {
+      border-color: rgba(249, 115, 22, 0.55);
+      color: var(--accent-warm);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mini-stat {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+    .mini-stat.score-stat { color: var(--accent); }
+    .mini-stat.streak-stat { color: var(--accent-warm); }
+
+    .progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--xp), #38bdf8);
+      box-shadow: 0 0 12px var(--xp-glow);
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+    .progress-fill.mastered {
+      background: linear-gradient(90deg, #facc15, #f97316);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
+    }
+    .progress-fill.timer-ok {
+      background: linear-gradient(90deg, #06b6d4, #22c55e);
+      transition: width 0.2s linear;
+    }
+    .progress-fill.timer-warn {
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+      transition: width 0.2s linear;
+    }
+    .progress-fill.timer-danger {
+      background: linear-gradient(90deg, #ef4444, #f43f5e);
+      transition: width 0.2s linear;
+    }
+
+    /* ============================================================
+       3. QUESTION STAGE (FLEXIBLE CENTER CARD)
+       ============================================================ */
+    .stage-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(10px, 1.8dvh, 20px) 16px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      gap: clamp(6px, 1.2dvh, 14px);
+    }
+
+    .stage-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stage-badge.hidden { visibility: hidden; }
+
+    .equation-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .question-text {
+      font-size: clamp(2.5rem, 11vw, 4.1rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.05;
+      color: var(--text);
+      text-shadow: 0 3px 16px rgba(56, 189, 248, 0.16);
+    }
+
+    .answer-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .equals-sign {
+      font-size: clamp(1.9rem, 7vw, 2.7rem);
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .answer-display {
+      min-width: clamp(118px, 34vw, 154px);
+      height: clamp(54px, 8.2dvh, 72px);
+      border-radius: 18px;
+      border: 2.5px solid var(--primary);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2rem, 8.2vw, 3rem);
+      font-weight: 900;
+      color: var(--primary);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18), inset 0 2px 6px rgba(0, 0, 0, 0.15);
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      position: relative;
+    }
+
+    .answer-display.empty::after {
+      content: "";
+      width: 3px;
+      height: 52%;
+      border-radius: 2px;
+      background: var(--primary);
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .answer-display.is-correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      transform: scale(1.05);
+    }
+
+    .answer-display.is-wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    .answer-display.shake {
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* Inline toast feedback inside stage (never changes height!) */
+    .stage-toast {
+      position: absolute;
+      bottom: clamp(8px, 1.3dvh, 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .stage-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .stage-toast.ok {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.4);
+    }
+    .stage-toast.err {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Manual next button (only visible when autoAdvance is OFF and answer is correct) */
+    .btn-manual-next {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 9px 22px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+      display: none;
+      z-index: 3;
+    }
+    .btn-manual-next.show { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-manual-next:active { transform: translateX(-50%) scale(0.95); }
+
+    /* Contrarreloj Ready Overlay inside Stage */
+    .timed-ready-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-solid);
+      z-index: 5;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      gap: 10px;
+    }
+    .timed-ready-overlay.show { display: flex; }
+    .timed-ready-overlay h2 {
+      margin: 0;
+      font-size: clamp(1.2rem, 5vw, 1.55rem);
+      color: var(--accent);
+    }
+    .timed-ready-overlay p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 310px;
+      line-height: 1.35;
+    }
+    .btn-start-timed {
+      background: linear-gradient(135deg, #f97316, #eab308);
+      color: #0f172a;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 26px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.42);
+      transition: transform 0.15s;
+    }
+    .btn-start-timed:active { transform: scale(0.95); }
+
+    /* Desktop subtle keyboard hint */
+    .desktop-hint {
+      display: none;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    @media (pointer: fine) and (min-height: 700px) {
+      .desktop-hint { display: block; }
+    }
+
+    /* ============================================================
+       4. BUILT-IN NUMERIC KEYPAD (ZERO NATIVE KEYBOARD OVERFLOW!)
+       ============================================================ */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(7px, 1.1dvh, 10px);
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .key-btn {
+      height: clamp(48px, 7.3dvh, 64px);
+      border-radius: 16px;
+      border: 1px solid var(--key-border);
+      background: var(--key-bg);
+      color: var(--text);
+      font-size: clamp(1.45rem, 5.5vw, 1.8rem);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--key-shadow);
+      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    .key-btn:active {
+      transform: translateY(3px) scale(0.97);
+      background: var(--key-active);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .key-btn.key-backspace {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: var(--danger);
+      font-size: clamp(1.3rem, 5vw, 1.55rem);
+    }
+
+    .key-btn.key-submit {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #ffffff;
+      font-size: clamp(1.35rem, 5.2vw, 1.65rem);
+      box-shadow: 0 4px 0 #14532d, 0 6px 18px rgba(34, 197, 94, 0.32);
+    }
+    .key-btn.key-submit:active {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      box-shadow: 0 1px 0 #14532d;
+    }
+
+    /* ============================================================
+       MODALS (OVERLAYS — NEVER SCROLL MAIN SCREEN)
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        14px
+        max(14px, env(safe-area-inset-bottom))
+        14px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-close-modal {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       MODAL: TRUCO MAESTRO (PRESERVED & ELEVATED!)
+       ============================================================ */
+    .correction-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .wrong-eq {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .strikethrough {
+      text-decoration: line-through;
+      color: var(--danger);
+      font-weight: 900;
+      font-size: 1.15em;
+    }
+    .right-eq {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .right-eq strong {
+      color: var(--success);
+      font-size: 1.3em;
+      text-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
+    }
+
+    @keyframes magicGlow {
+      0% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.55); border-color: #facc15; }
+      33% { box-shadow: 0 0 16px rgba(168, 85, 247, 0.65); border-color: #a855f7; }
+      66% { box-shadow: 0 0 16px rgba(56, 189, 248, 0.65); border-color: #38bdf8; }
+      100% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.55); border-color: #facc15; }
+    }
+
+    .strategy-tip {
+      background: var(--surface-elevated);
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      border: 2px solid #facc15;
+      animation: magicGlow 2.8s infinite;
+      color: var(--text);
+    }
+    .strategy-tip::before {
+      content: "✨ TRUCO MAESTRO ✨";
+      display: block;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 1.8px;
+    }
+    .strategy-tip strong {
+      color: var(--accent-warm);
+      font-size: 1.05em;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
+      transition: transform 0.12s;
+    }
+    .btn-primary-full:active { transform: scale(0.97); }
+    .btn-primary-full.blue {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+    }
+    .btn-primary-full.amber {
+      background: linear-gradient(135deg, #f97316, #eab308);
+      color: #0f172a;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary-full:active { transform: scale(0.98); }
+    .btn-secondary-full.danger {
+      border-color: rgba(244, 63, 94, 0.45);
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* ============================================================
+       MODAL: SETTINGS (AJUSTES Y MISIÓN)
+       ============================================================ */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .name-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .text-input {
+      flex: 1;
+      width: 100%;
+      font-size: 16px; /* >= 16px prevents iOS Safari zoom! */
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--primary); }
+
+    .avatar-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .avatar-opt {
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .avatar-opt.selected {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.22);
+      transform: scale(1.06);
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .table-chip {
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .table-chip.selected {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.28));
+      color: var(--text);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+
+    .table-special-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .mode-card {
+      padding: 9px 6px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .mode-card .m-ico { font-size: 1.25rem; }
+    .mode-card .m-name { font-size: 0.78rem; font-weight: 900; }
+    .mode-card .m-sub { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; }
+    .mode-card.selected {
+      border-color: var(--accent);
+      background: rgba(250, 204, 21, 0.14);
+    }
+
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .toggle-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .toggle-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .app-meta-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .app-meta-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .version-pill {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+    .update-status-msg {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      min-height: 1.1em;
+    }
+    .app-meta-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ============================================================
+       MODAL: PROGRESO Y PANEL PARA PAPÁS
+       ============================================================ */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    .rank-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(56, 189, 248, 0.22));
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rank-badge-big {
+      font-size: 2.1rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: var(--surface-subtle);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-title { font-size: 1rem; font-weight: 900; }
+    .rank-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kpi-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .mastery-tile {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .mastery-tile.dominated {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.13);
+    }
+    .mastery-tile.in-progress {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .mt-num { font-size: 0.92rem; font-weight: 900; }
+    .mt-star { font-size: 0.95rem; }
+    .mt-pct { font-size: 0.67rem; font-weight: 800; color: var(--text-muted); }
+
+    .weak-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .weak-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .weak-eq {
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .weak-ans {
+      color: var(--success);
+      margin-left: 4px;
+    }
+    .weak-meta {
+      font-size: 0.74rem;
+      color: var(--danger);
+      font-weight: 800;
+      background: var(--danger-bg);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .parent-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .parent-gate {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .parent-gate.open { display: flex; }
+
+    /* ============================================================
+       MODAL: RESULTADO (CONTRARRELOJ / NIVEL DOMINADO)
+       ============================================================ */
+    .result-hero {
+      text-align: center;
+      padding: 6px 0;
+    }
+    .result-emoji { font-size: 3rem; line-height: 1; margin-bottom: 6px; }
+    .result-title { margin: 0; font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+    .result-sub { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 700; }
+
+    .round-mistakes {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    /* ============================================================
+       MODAL: GUÍA INSTALACIÓN IPHONE (SAFARI)
+       ============================================================ */
+    .ios-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ios-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .ios-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Small floating iOS install pill (only shown on iOS Safari browser, never in standalone) */
+    .ios-install-pill {
+      position: fixed;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 700;
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 8px 12px 8px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+      max-width: calc(100% - 24px);
+    }
+    .ios-install-pill.show { display: inline-flex; }
+    .ios-install-pill button {
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .ios-pill-cta {
+      background: #facc15;
+      color: #0f172a;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+    }
+    .ios-pill-x {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Banner flotante de Actualización Disponible -->
+  <div class="update-banner" id="update-banner" role="alert">
+    <div class="update-banner-text">
+      ✨ ¡Nueva actualización disponible!
+      <small id="update-banner-sub">Toca para cargar las mejoras más recientes</small>
+    </div>
+    <button class="btn-update-now" id="btn-apply-update" onclick="applyAppUpdate()">Actualizar</button>
+    <button class="btn-update-close" onclick="dismissUpdateBanner()" aria-label="Cerrar aviso">✕</button>
+  </div>
+
+  <!-- Contenedor Principal 100% sin scroll -->
+  <main class="app-shell">
+    <!-- 1. BARRA SUPERIOR -->
+    <header class="top-bar">
+      <button class="player-chip" onclick="openSettingsModal(true)" title="Cambiar nombre o avatar">
+        <div class="player-avatar" id="ui-avatar">🚀</div>
+        <div class="player-meta">
+          <div class="player-name" id="ui-player-name">¡Vamos, Delfinito!</div>
+          <div class="player-rank" id="ui-player-rank">Cadete Estelar • 0 XP</div>
+        </div>
+      </button>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-sound" onclick="toggleSound()" aria-label="Sonido" title="Activar/Desactivar sonido">🔊</button>
+        <button class="icon-btn" id="btn-progress" onclick="openProgressModal('student')" aria-label="Progreso y Papás" title="Progreso y Panel para Papás">📊</button>
+        <button class="icon-btn" id="btn-settings" onclick="openSettingsModal(false)" aria-label="Ajustes y Misión" title="Elegir tabla, modo y ajustes">
+          ⚙️<span class="notif-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. PANEL DE MISIÓN, PUNTOS Y BARRA XP / TEMPORIZADOR -->
+    <section class="hud-panel">
+      <div class="hud-top-row">
+        <div class="mission-pills">
+          <button class="pill-btn" id="pill-table" onclick="openSettingsModal(false)">🌌 Todas 1–10</button>
+          <button class="pill-btn" id="pill-mode" onclick="openSettingsModal(false)">🔀 Reto</button>
+        </div>
+        <div class="hud-stats">
+          <div class="mini-stat score-stat" title="Puntos">⭐ <span id="ui-score">0</span></div>
+          <div class="mini-stat streak-stat" title="Racha">🔥 <span id="ui-streak">0</span></div>
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-meta">
+          <span id="ui-bar-left">Dominio del Nivel</span>
+          <span id="ui-bar-right">0 / 500 XP</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="ui-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ESCENARIO CENTRAL DE PREGUNTA -->
+    <section class="stage-card" aria-live="polite">
+      <div class="stage-badge hidden" id="ui-stage-badge">⬆️ Subiendo la montaña</div>
+
+      <div class="equation-row">
+        <div class="question-text" id="ui-question">7 × 8</div>
+      </div>
+
+      <div class="answer-wrapper">
+        <span class="equals-sign">=</span>
+        <div class="answer-display empty" id="ui-answer-display" role="textbox" aria-label="Tu respuesta"></div>
+      </div>
+
+      <div class="desktop-hint">Teclado físico activo: números + Enter ↵</div>
+
+      <!-- Micro-feedback sin alterar altura -->
+      <div class="stage-toast" id="ui-stage-toast">🌟 ¡Excelente! +15 pts</div>
+
+      <!-- Botón manual solo cuando avance automático está desactivado -->
+      <button class="btn-manual-next" id="btn-manual-next" onclick="nextQuestion()">Siguiente →</button>
+
+      <!-- Pantalla previa para Modo Contrarreloj -->
+      <div class="timed-ready-overlay" id="timed-ready-overlay">
+        <h2>⚡ Reto Contrarreloj (60s)</h2>
+        <p id="timed-ready-desc">Responde la mayor cantidad de multiplicaciones en 60 segundos. ¡Supera tu récord!</p>
+        <div class="pill-btn" id="timed-ready-record">🏆 Mejor récord: 0</div>
+        <button class="btn-start-timed" onclick="startTimedRound()">🚀 ¡Iniciar 60s!</button>
+      </div>
+    </section>
+
+    <!-- 4. TECLADO NUMÉRICO INTEGRADO (CERO SCROLL EN IPHONE/ANDROID) -->
+    <section class="keypad" aria-label="Teclado numérico">
+      <button class="key-btn" type="button" onclick="pressDigit('1')">1</button>
+      <button class="key-btn" type="button" onclick="pressDigit('2')">2</button>
+      <button class="key-btn" type="button" onclick="pressDigit('3')">3</button>
+      <button class="key-btn" type="button" onclick="pressDigit('4')">4</button>
+      <button class="key-btn" type="button" onclick="pressDigit('5')">5</button>
+      <button class="key-btn" type="button" onclick="pressDigit('6')">6</button>
+      <button class="key-btn" type="button" onclick="pressDigit('7')">7</button>
+      <button class="key-btn" type="button" onclick="pressDigit('8')">8</button>
+      <button class="key-btn" type="button" onclick="pressDigit('9')">9</button>
+      <button class="key-btn key-backspace" type="button" onclick="pressBackspace()" aria-label="Borrar">⌫</button>
+      <button class="key-btn" type="button" onclick="pressDigit('0')">0</button>
+      <button class="key-btn key-submit" type="button" onclick="submitAnswer()" aria-label="Comprobar">✓</button>
+    </section>
+  </main>
+
+  <!-- Pill discreto de instalación para Safari en iPhone -->
+  <div class="ios-install-pill" id="ios-install-pill">
+    <span>📲 Instálala como App en tu iPhone</span>
+    <button class="ios-pill-cta" onclick="openIosGuide()">Cómo</button>
+    <button class="ios-pill-x" onclick="dismissIosPill()" aria-label="Cerrar">✕</button>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: CORRECCIÓN VISUAL + TRUCO MAESTRO
+       ============================================================ -->
+  <div class="modal-backdrop" id="modal-trick" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="trick-title">¡Casi, Delfinito! Revisa esto:</h3>
+      </div>
+
+      <div class="correction-box">
+        <span class="wrong-eq" id="trick-wrong-eq">7 × 8 = <span class="strikethrough">54</span></span>
+        <span class="right-eq" id="trick-right-eq">7 × 8 = <strong>56</strong></span>
+      </div>
+
+      <div class="strategy-tip" id="trick-strategy"></div>
+
+      <button class="btn-primary-full" id="btn-trick-next" onclick="closeTrickAndNext()">¡Entendido! Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: AJUSTES, MISIÓN, PERFIL Y ACTUALIZACIONES
+       ============================================================ -->
+  <div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Misión y Ajustes</h3>
+        <button class="btn-close-modal" onclick="closeModal('modal-settings')" aria-label="Cerrar">✕</button>
+      </div>
+
+      <!-- Perfil personalizable -->
+      <div class="section-block">
+        <div class="section-label">👤 Astronauta (Personalizable)</div>
+        <div class="name-input-row">
+          <input type="text" id="input-player-name" class="text-input" maxlength="22" placeholder="Escribe el nombre..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSettingsAndPlay();}">
+        </div>
+        <div class="avatar-picker" id="avatar-picker"></div>
+      </div>
+
+      <!-- Selección de Tabla (1 al 10 + Todas + Difíciles) -->
+      <div class="section-block">
+        <div class="section-label">🎯 Tabla a practicar (1 al 10)</div>
+        <div class="table-grid" id="settings-table-grid"></div>
+        <div class="table-special-row">
+          <button class="table-chip" id="chip-mixed" onclick="selectTable('mixed')">🌌 Todas (1–10)</button>
+          <button class="table-chip" id="chip-hard" onclick="selectTable('hard')">🔥 Mis Difíciles</button>
+        </div>
+      </div>
+
+      <!-- Modo de Juego -->
+      <div class="section-block">
+        <div class="section-label">🎮 Modo de juego</div>
+        <div class="mode-grid">
+          <button class="mode-card" id="mode-random" onclick="selectMode('random')">
+            <span class="m-ico">🔀</span>
+            <span class="m-name">Aleatorio</span>
+            <span class="m-sub">Repaso inteligente</span>
+          </button>
+          <button class="mode-card" id="mode-ordered" onclick="selectMode('ordered')">
+            <span class="m-ico">⛰️</span>
+            <span class="m-name">La Montaña</span>
+            <span class="m-sub">1→10 y 10→1</span>
+          </button>
+          <button class="mode-card" id="mode-timed" onclick="selectMode('timed')">
+            <span class="m-ico">⚡</span>
+            <span class="m-name">Reto 60s</span>
+            <span class="m-sub">Contrarreloj</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preferencias -->
+      <div class="section-block">
+        <div class="section-label">✨ Preferencias</div>
+        <div class="pref-row">
+          <span>Tema visual</span>
+          <button class="toggle-pill" id="pref-theme" onclick="toggleTheme()">🌌 Espacial</button>
+        </div>
+        <div class="pref-row">
+          <span>Avance automático al acertar</span>
+          <button class="toggle-pill" id="pref-autoadvance" onclick="toggleAutoAdvance()">⚡ Activado</button>
+        </div>
+      </div>
+
+      <!-- App, Instalación y Actualizaciones -->
+      <div class="app-meta-card">
+        <div class="app-meta-header">
+          <span>🚀 Estado de la App</span>
+          <span class="version-pill" id="ui-version-badge">v2.0.0</span>
+        </div>
+        <div class="update-status-msg" id="ui-update-status">Lista para funcionar incluso sin internet.</div>
+        <div class="app-meta-btns">
+          <button class="btn-secondary-full" id="btn-check-update" onclick="checkForUpdates(true)">🔄 Buscar actualización</button>
+          <button class="btn-secondary-full" id="btn-install-app" onclick="handleInstallAction()">📲 Instalar App</button>
+        </div>
+      </div>
+
+      <button class="btn-primary-full blue" onclick="saveSettingsAndPlay()">✅ Guardar y Jugar</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: PROGRESO Y PANEL PARA PAPÁS
+       ============================================================ -->
+  <div class="modal-backdrop" id="modal-progress" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modal-progress')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">📊 Progreso y Papás</h3>
+        <button class="btn-close-modal" onclick="closeModal('modal-progress')" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" id="tab-btn-student" onclick="switchProgressTab('student')">🚀 Astronauta</button>
+        <button class="tab-btn" id="tab-btn-parents" onclick="switchProgressTab('parents')">👨‍👩‍👦 Panel Papás</button>
+      </div>
+
+      <!-- TAB 1: PROGRESO DEL ESTUDIANTE -->
+      <div class="tab-pane active" id="tab-pane-student">
+        <div class="rank-banner">
+          <div class="rank-badge-big" id="prog-rank-ico">🚀</div>
+          <div class="rank-info">
+            <div class="rank-title" id="prog-rank-name">Cadete Estelar</div>
+            <div class="rank-sub" id="prog-rank-sub">0 XP acumulados</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpi-accuracy">0%</div>
+            <div class="kpi-label">Precisión global</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpi-correct">0</div>
+            <div class="kpi-label">Aciertos totales</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpi-best-streak">0</div>
+            <div class="kpi-label">Mejor racha 🔥</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpi-best-timed">0</div>
+            <div class="kpi-label">Récord Reto 60s ⚡</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">🏅 Mapa de Medallas (toca una tabla para practicarla)</div>
+          <div class="mastery-grid" id="prog-mastery-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PANEL PARA PAPÁS -->
+      <div class="tab-pane" id="tab-pane-parents">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="parent-today-count">0</div>
+            <div class="kpi-label">Ejercicios hoy</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="parent-today-acc">0%</div>
+            <div class="kpi-label">Precisión hoy</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">🎯 Multiplicaciones que más requieren refuerzo</div>
+          <div class="weak-list" id="parent-weak-list"></div>
+          <button class="btn-primary-full amber" id="btn-practice-weak" onclick="launchWeakPractice()">🎯 Practicar sus difíciles ahora</button>
+        </div>
+
+        <div class="parent-box">
+          <div class="section-label">🛡️ Controles de Papás</div>
+          <button class="btn-secondary-full" onclick="resetCurrentSessionOnly()">🔄 Reiniciar solo la partida actual</button>
+          <button class="btn-secondary-full danger" onclick="openParentDeleteGate()">🗑️ Borrar todo el historial guardado</button>
+
+          <div class="parent-gate" id="parent-delete-gate">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted);" id="parent-gate-prompt">
+              Verificación para papás: resuelve 14 + 19
+            </div>
+            <div class="name-input-row">
+              <input type="number" inputmode="numeric" id="parent-gate-input" class="text-input" placeholder="Respuesta">
+              <button class="btn-update-now" style="background:var(--danger); color:#fff; padding:10px 14px;" onclick="confirmWipeAllData()">Borrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: RESULTADO (CONTRARRELOJ O NIVEL DOMINADO)
+       ============================================================ -->
+  <div class="modal-backdrop" id="modal-result" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modal-result')">
+    <div class="modal-card">
+      <div class="result-hero">
+        <div class="result-emoji" id="res-emoji">🏆</div>
+        <h3 class="result-title" id="res-title">¡Misión Cumplida!</h3>
+        <p class="result-sub" id="res-sub">¡Increíble trabajo!</p>
+      </div>
+
+      <div class="kpi-grid" id="res-kpis"></div>
+
+      <div class="section-block" id="res-mistakes-wrap" style="display:none;">
+        <div class="section-label">📝 Para repasar de esta ronda</div>
+        <div class="round-mistakes" id="res-mistakes-list"></div>
+      </div>
+
+      <button class="btn-primary-full" id="res-btn-primary" onclick="handleResultPrimary()">🚀 ¡Jugar otra vez!</button>
+      <button class="btn-secondary-full" onclick="closeModal('modal-result')">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 5: GUÍA DE INSTALACIÓN PARA IPHONE (SAFARI)
+       ============================================================ -->
+  <div class="modal-backdrop" id="modal-ios" role="dialog" aria-modal="true" onclick="if(event.target===this) closeModal('modal-ios')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">📲 Instalar en iPhone</h3>
+        <button class="btn-close-modal" onclick="closeModal('modal-ios')" aria-label="Cerrar">✕</button>
+      </div>
+      <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.4; font-weight:600;">
+        Asegúrate de tener esta página abierta en <strong>Safari</strong> (no dentro de WhatsApp) y sigue estos 3 pasos:
+      </div>
+      <div class="ios-steps">
+        <div class="ios-step">
+          <div class="ios-step-num">1</div>
+          <div>Toca el botón <strong>Compartir</strong> (el cuadro con flecha hacia arriba ⬆️) en la barra inferior de Safari.</div>
+        </div>
+        <div class="ios-step">
+          <div class="ios-step-num">2</div>
+          <div>Desliza hacia abajo y elige <strong>“Agregar a inicio”</strong> (o <em>Añadir a pantalla de inicio</em>) ➕.</div>
+        </div>
+        <div class="ios-step">
+          <div class="ios-step-num">3</div>
+          <div>Toca <strong>“Agregar”</strong> arriba a la derecha. ¡Listo! Ya aparecerá con su ícono de cohete 🚀 y funcionará en pantalla completa y sin internet.</div>
+        </div>
+      </div>
+      <button class="btn-primary-full blue" onclick="closeModal('modal-ios')">¡Entendido!</button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // CONSTANTES GLOBALES Y VERSIÓN DE LA APP
+    // ============================================================
+    const APP_VERSION = '2.0.0';
+    const STORAGE_KEY = 'mision_tablas_pwa_v2';
+    const LEVEL_MAX_XP = 500;
+    const TIMED_SECONDS = 60;
+    const MOUNTAIN_SEQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+    const AVATARS = ['🚀', '🧑‍🚀', '🦊', '🦁', '🤖', '🦄'];
+
+    const SPACE_RANKS = [
+      { minXp: 0,    ico: '🚀', name: 'Cadete Estelar' },
+      { minXp: 300,  ico: '🛸', name: 'Explorador Lunar' },
+      { minXp: 800,  ico: '🪐', name: 'Piloto Galáctico' },
+      { minXp: 1600, ico: '☄️', name: 'Comandante Cósmico' },
+      { minXp: 3000, ico: '🌟', name: 'Maestro del Universo' }
+    ];
+
+    // ============================================================
+    // ESTADO PERSISTENTE (localStorage)
+    // ============================================================
+    function createDefaultData() {
+      const tableStats = {};
+      const timedRecords = { mixed: 0, hard: 0 };
+      for (let i = 1; i <= 10; i++) {
+        tableStats[String(i)] = { answered: 0, correct: 0 };
+        timedRecords[String(i)] = 0;
+      }
+      return {
+        playerName: 'Delfinito',
+        avatar: '🚀',
+        theme: 'dark',
+        sound: true,
+        autoAdvance: true,
+        selectedTable: 'mixed',
+        selectedMode: 'random',
+        totalXp: 0,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        bestStreak: 0,
+        dailyLog: {},
+        tableStats,
+        pairStats: {},
+        timedRecords
+      };
+    }
+
+    function loadData() {
+      const defaults = createDefaultData();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          tableStats: { ...defaults.tableStats, ...(parsed.tableStats || {}) },
+          timedRecords: { ...defaults.timedRecords, ...(parsed.timedRecords || {}) },
+          pairStats: { ...(parsed.pairStats || {}) },
+          dailyLog: { ...(parsed.dailyLog || {}) }
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) { /* storage full or restricted */ }
+    }
+
+    let appData = loadData();
+
+    // ============================================================
+    // ESTADO DE SESIÓN ACTUAL
+    // ============================================================
+    let num1 = 7, num2 = 8, correctAnswer = 56;
+    let lastPairSig = '';
+    let currentInput = '';
+    let sessionScore = 0;
+    let sessionStreak = 0;
+    let levelXp = 0;
+    let levelMasteredNotified = false;
+    let mistakesQueue = [];
+    let mountainIndex = 0;
+    let gameState = 'waiting'; // 'waiting' | 'locked' | 'manualNext' | 'timedReady' | 'timedOver'
+    let autoAdvanceTimer = null;
+
+    // Estado específico Contrarreloj
+    let timedRemaining = TIMED_SECONDS;
+    let timedInterval = null;
+    let timedCorrect = 0;
+    let timedAnswered = 0;
+    let timedMistakes = [];
+
+    // Estado temporal del modal de ajustes
+    let draftTable = appData.selectedTable;
+    let draftMode = appData.selectedMode;
+    let draftAvatar = appData.avatar;
+
+    // Estado de verificación parental
+    let parentMathExpected = 33;
+
+    // Acción primaria del modal resultado
+    let resultPrimaryAction = null;
+
+    // Estado PWA / Actualizaciones
+    let swRegistration = null;
+    let deferredInstallPrompt = null;
+    let lastUpdateCheckAt = 0;
+    let remotePendingVersion = null;
+
+    // ============================================================
+    // MOTOR DE AUDIO (100% COMPATIBLE CON IPHONE / IOS SAFARI)
+    // ============================================================
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    ['touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, unlockAudio, { once: true, passive: true });
+    });
+
+    function playTone(freq, type, duration, delay = 0, vol = 0.14) {
+      if (!appData.sound) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const start = audioCtx.currentTime + delay;
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch (e) {}
+    }
+
+    function playTapSound() { playTone(520, 'sine', 0.045, 0, 0.05); }
+    function playDeleteSound() { playTone(320, 'sine', 0.05, 0, 0.05); }
+    function playSuccessSound() {
+      playTone(523.25, 'sine', 0.09, 0, 0.16);
+      playTone(659.25, 'sine', 0.09, 0.08, 0.16);
+      playTone(783.99, 'sine', 0.22, 0.16, 0.18);
+    }
+    function playErrorSound() {
+      playTone(280, 'sawtooth', 0.22, 0, 0.08);
+      playTone(220, 'sawtooth', 0.30, 0.15, 0.08);
+    }
+    function playMagicSound() {
+      playTone(660, 'triangle', 0.09, 0, 0.09);
+      playTone(880, 'triangle', 0.09, 0.09, 0.09);
+      playTone(1100, 'triangle', 0.09, 0.18, 0.09);
+      playTone(1320, 'triangle', 0.32, 0.27, 0.12);
+    }
+    function playVictorySound() {
+      playTone(523.25, 'triangle', 0.12, 0, 0.16);
+      playTone(659.25, 'triangle', 0.12, 0.12, 0.16);
+      playTone(783.99, 'triangle', 0.12, 0.24, 0.16);
+      playTone(1046.5, 'triangle', 0.40, 0.36, 0.20);
+    }
+    function playTickSound() { playTone(880, 'sine', 0.05, 0, 0.07); }
+
+    // ============================================================
+    // CONFETI LIGERO EN CANVAS
+    // ============================================================
+    function launchConfetti(count = 75) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#facc15', '#38bdf8', '#22c55e', '#f43f5e', '#a855f7', '#fb923c'];
+      const particles = Array.from({ length: count }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.25 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -4 - Math.random() * 9,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        life: 1
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          p.life -= 0.014;
+          if (p.life > 0 && p.y < canvas.height + 20) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frames++;
+        if (alive && frames < 110) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // ============================================================
+    // TRUCOS MAESTROS PEDAGÓGICOS (TABLAS 1 AL 10)
+    // ============================================================
+    function getStrategy(n1, n2) {
+      if (n1 === 10 || n2 === 10) {
+        const other = n1 === 10 ? n2 : n1;
+        return `💡 Todo número multiplicado por 10 es el mismo número con un <strong>0</strong> al final.<br>▶ Escribe el <strong>${other}</strong> y agrégale un cero: <strong>${other}0</strong>.`;
+      }
+      if (n1 === 9 || n2 === 9) {
+        const other = n1 === 9 ? n2 : n1;
+        return `💡 Multiplica por 10 y réstale el mismo número.<br>▶ ${other} × 10 = ${other * 10}. Ahora réstale ${other}: ${other * 10} − ${other} = <strong>${other * 9}</strong>.<br><em>Atajo rápido:</em> El primer dígito siempre es <strong>${other - 1}</strong> y los dos dígitos suman 9.`;
+      }
+      if ((n1 === 7 && n2 === 8) || (n1 === 8 && n2 === 7)) {
+        return `💡 Acuérdate de contar en orden: 5, 6, 7, 8...<br>▶ ¡<strong>56</strong> = 7 × 8!`;
+      }
+      if (n1 === 8 || n2 === 8) {
+        const other = n1 === 8 ? n2 : n1;
+        return `💡 <strong>El Triple Doble:</strong> Saca el doble tres veces seguidas.<br>▶ Doble de ${other} = ${other * 2} ➔ ${other * 4} ➔ <strong>${other * 8}</strong>.`;
+      }
+      if (n1 === 5 || n2 === 5) {
+        const other = n1 === 5 ? n2 : n1;
+        return `💡 Imagina que es por 10 y sácale la mitad.<br>▶ ${other} con un cero es ${other * 10}.<br>▶ La mitad de ${other * 10} es <strong>${other * 5}</strong>.`;
+      }
+      if (n1 === 4 || n2 === 4) {
+        const other = n1 === 4 ? n2 : n1;
+        return `💡 <strong>Doble del Doble:</strong> Saca el doble dos veces.<br>▶ Doble de ${other} = ${other * 2}.<br>▶ Doble de ${other * 2} = <strong>${other * 4}</strong>.`;
+      }
+      if (n1 === 6 || n2 === 6) {
+        const other = n1 === 6 ? n2 : n1;
+        if (other % 2 === 0) {
+          return `💡 Cuando multiplicas el 6 por un número par, ¡la respuesta termina en ese mismo número y el primero es su mitad!<br>▶ Mitad de ${other} es ${other / 2} y termina en ${other} ➔ <strong>${other * 6}</strong>.`;
+        }
+        return `💡 Multiplica primero por 5 y súmale uno más.<br>▶ ${other} × 5 = ${other * 5}.<br>▶ ${other * 5} + ${other} = <strong>${other * 6}</strong>.`;
+      }
+      if (n1 === 3 || n2 === 3) {
+        const other = n1 === 3 ? n2 : n1;
+        return `💡 Saca el doble y súmalo una vez más.<br>▶ Doble de ${other} = ${other * 2}.<br>▶ ${other * 2} + ${other} = <strong>${other * 3}</strong>.`;
+      }
+      if (n1 === 2 || n2 === 2) {
+        const other = n1 === 2 ? n2 : n1;
+        return `💡 Es simplemente sumar el número consigo mismo.<br>▶ ${other} + ${other} = <strong>${other * 2}</strong>.`;
+      }
+      if (n1 === 1 || n2 === 1) {
+        const other = n1 === 1 ? n2 : n1;
+        return `💡 Multiplicar por 1 es como mirarse en un espejo: sigue siendo <strong>${other}</strong>.`;
+      }
+      if (n1 === 7 && n2 === 7) {
+        return `💡 Recuerda a los 49ers de San Francisco (Fútbol Americano). ¡7 × 7 siempre es <strong>49</strong>!`;
+      }
+      return `💡 Suma el ${n1} un total de ${n2} veces. ¡Tú puedes dominarlo!`;
+    }
+
+    // ============================================================
+    // UTILIDADES DE ESTADÍSTICAS Y RANGOS
+    // ============================================================
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCanonicalPairKey(a, b) {
+      return a <= b ? `${a}x${b}` : `${b}x${a}`;
+    }
+
+    function getCurrentRank(xp) {
+      let current = SPACE_RANKS[0];
+      for (const r of SPACE_RANKS) {
+        if (xp >= r.minXp) current = r;
+      }
+      return current;
+    }
+
+    function getWeakPairs(limit = 8) {
+      const entries = Object.entries(appData.pairStats)
+        .filter(([, s]) => s.wrong > 0)
+        .map(([key, s]) => {
+          const [a, b] = key.split('x').map(Number);
+          const rate = s.attempts > 0 ? s.wrong / s.attempts : 0;
+          return { key, a, b, wrong: s.wrong, attempts: s.attempts, rate };
+        })
+        .sort((x, y) => (y.wrong * 2 + y.rate * 5) - (x.wrong * 2 + x.rate * 5));
+      return entries.slice(0, limit);
+    }
+
+    function recordAttempt(a, b, isCorrect) {
+      const today = getTodayKey();
+      if (!appData.dailyLog[today]) appData.dailyLog[today] = { answered: 0, correct: 0 };
+      appData.dailyLog[today].answered++;
+      if (isCorrect) appData.dailyLog[today].correct++;
+
+      appData.totalAnswered++;
+      if (isCorrect) appData.totalCorrect++;
+
+      // Registrar por tabla (ambos factores si son distintos para mapa de dominio preciso)
+      const factors = a === b ? [a] : [a, b];
+      factors.forEach((f) => {
+        const k = String(f);
+        if (!appData.tableStats[k]) appData.tableStats[k] = { answered: 0, correct: 0 };
+        appData.tableStats[k].answered++;
+        if (isCorrect) appData.tableStats[k].correct++;
+      });
+
+      // Registrar por par canónico
+      const pk = getCanonicalPairKey(a, b);
+      if (!appData.pairStats[pk]) appData.pairStats[pk] = { attempts: 0, wrong: 0, correct: 0 };
+      appData.pairStats[pk].attempts++;
+      if (isCorrect) appData.pairStats[pk].correct++;
+      else appData.pairStats[pk].wrong++;
+
+      saveData();
+    }
+
+    // ============================================================
+    // INTERFAZ PRINCIPAL Y ACTUALIZACIÓN DEL HUD
+    // ============================================================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', appData.theme);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', appData.theme === 'dark' ? '#0b1128' : '#e0f2fe');
+      }
+      const prefBtn = document.getElementById('pref-theme');
+      if (prefBtn) {
+        prefBtn.textContent = appData.theme === 'dark' ? '🌌 Espacial Oscuro' : '☀️ Espacial Claro';
+      }
+    }
+
+    function updateHeaderAndHud() {
+      const name = (appData.playerName || 'Delfinito').trim();
+      const rank = getCurrentRank(appData.totalXp);
+      document.getElementById('ui-avatar').textContent = appData.avatar || '🚀';
+      document.getElementById('ui-player-name').textContent = `¡Vamos, ${name}!`;
+      document.getElementById('ui-player-rank').textContent = `${rank.name} • ${appData.totalXp} XP`;
+      document.getElementById('btn-sound').textContent = appData.sound ? '🔊' : '🔇';
+
+      // Mission pills
+      const t = appData.selectedTable;
+      let tableLabel = `🎯 Tabla del ${t}`;
+      if (t === 'mixed') tableLabel = '🌌 Todas 1–10';
+      if (t === 'hard') tableLabel = '🔥 Mis Difíciles';
+      document.getElementById('pill-table').textContent = tableLabel;
+
+      const modePill = document.getElementById('pill-mode');
+      modePill.classList.remove('mode-timed');
+      if (appData.selectedMode === 'ordered') modePill.textContent = '⛰️ Montaña';
+      else if (appData.selectedMode === 'timed') {
+        modePill.textContent = '⚡ Reto 60s';
+        modePill.classList.add('mode-timed');
+      } else {
+        modePill.textContent = '🔀 Reto';
+      }
+
+      document.getElementById('ui-score').textContent = appData.selectedMode === 'timed' ? timedCorrect : sessionScore;
+      document.getElementById('ui-streak').textContent = sessionStreak;
+
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const leftEl = document.getElementById('ui-bar-left');
+      const rightEl = document.getElementById('ui-bar-right');
+      const fillEl = document.getElementById('ui-progress-fill');
+      fillEl.className = 'progress-fill';
+
+      if (appData.selectedMode === 'timed') {
+        const recKey = appData.selectedTable;
+        const rec = appData.timedRecords[recKey] || 0;
+        leftEl.textContent = `⏱️ Tiempo restante: ${timedRemaining}s`;
+        rightEl.textContent = `🏆 Récord: ${rec}`;
+        const pct = Math.max(0, (timedRemaining / TIMED_SECONDS) * 100);
+        fillEl.style.width = `${pct}%`;
+        if (timedRemaining <= 7) fillEl.classList.add('timer-danger');
+        else if (timedRemaining <= 15) fillEl.classList.add('timer-warn');
+        else fillEl.classList.add('timer-ok');
+      } else {
+        const pct = Math.min(100, (levelXp / LEVEL_MAX_XP) * 100);
+        fillEl.style.width = `${pct}%`;
+        if (levelXp >= LEVEL_MAX_XP) {
+          leftEl.textContent = '🏆 ¡Nivel Dominado!';
+          rightEl.textContent = `${LEVEL_MAX_XP} / ${LEVEL_MAX_XP} XP`;
+          fillEl.classList.add('mastered');
+        } else {
+          leftEl.textContent = 'Dominio del Nivel (XP)';
+          rightEl.textContent = `${levelXp} / ${LEVEL_MAX_XP} XP`;
+        }
+      }
+    }
+
+    function renderAnswerDisplay(stateClass = '') {
+      const box = document.getElementById('ui-answer-display');
+      box.className = 'answer-display';
+      if (stateClass) box.classList.add(stateClass);
+      if (currentInput === '') {
+        box.textContent = '';
+        if (!stateClass) box.classList.add('empty');
+      } else {
+        box.textContent = currentInput;
+      }
+    }
+
+    function showStageToast(text, type = 'ok', duration = 850) {
+      const toast = document.getElementById('ui-stage-toast');
+      toast.textContent = text;
+      toast.className = `stage-toast ${type} show`;
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    // ============================================================
+    // LÓGICA DEL JUEGO (ALEATORIO, LA MONTAÑA, CONTRARRELOJ 60S)
+    // ============================================================
+    function stopTimedLoop() {
+      if (timedInterval) {
+        clearInterval(timedInterval);
+        timedInterval = null;
+      }
+    }
+
+    function resetSession(showTimedStart = true) {
+      clearTimeout(autoAdvanceTimer);
+      stopTimedLoop();
+      sessionScore = 0;
+      sessionStreak = 0;
+      levelXp = 0;
+      levelMasteredNotified = false;
+      mistakesQueue = [];
+      mountainIndex = 0;
+      currentInput = '';
+      timedRemaining = TIMED_SECONDS;
+      timedCorrect = 0;
+      timedAnswered = 0;
+      timedMistakes = [];
+
+      document.getElementById('btn-manual-next').classList.remove('show');
+      const readyOverlay = document.getElementById('timed-ready-overlay');
+
+      if (appData.selectedMode === 'timed' && showTimedStart) {
+        gameState = 'timedReady';
+        const rec = appData.timedRecords[appData.selectedTable] || 0;
+        const label = appData.selectedTable === 'mixed'
+          ? 'Todas las tablas (1–10)'
+          : appData.selectedTable === 'hard'
+            ? 'Tus tablas difíciles'
+            : `Tabla del ${appData.selectedTable}`;
+        document.getElementById('timed-ready-desc').textContent =
+          `Misión: ${label}. Responde todas las que puedas en 60 segundos.`;
+        document.getElementById('timed-ready-record').textContent = `🏆 Mejor récord: ${rec}`;
+        readyOverlay.classList.add('show');
+        updateHeaderAndHud();
+        return;
+      }
+
+      readyOverlay.classList.remove('show');
+      updateHeaderAndHud();
+      nextQuestion();
+    }
+
+    function startTimedRound() {
+      unlockAudio();
+      playTapSound();
+      document.getElementById('timed-ready-overlay').classList.remove('show');
+      timedRemaining = TIMED_SECONDS;
+      timedCorrect = 0;
+      timedAnswered = 0;
+      timedMistakes = [];
+      sessionStreak = 0;
+      stopTimedLoop();
+
+      nextQuestion();
+
+      timedInterval = setInterval(() => {
+        timedRemaining--;
+        if (timedRemaining > 0 && timedRemaining <= 5) {
+          playTickSound();
+        }
+        updateProgressBar();
+        if (timedRemaining <= 0) {
+          finishTimedRound();
+        }
+      }, 1000);
+    }
+
+    function finishTimedRound() {
+      stopTimedLoop();
+      clearTimeout(autoAdvanceTimer);
+      gameState = 'timedOver';
+      playVictorySound();
+
+      const recKey = appData.selectedTable;
+      const prevRecord = appData.timedRecords[recKey] || 0;
+      const isNewRecord = timedCorrect > prevRecord && timedCorrect > 0;
+      if (isNewRecord) {
+        appData.timedRecords[recKey] = timedCorrect;
+        saveData();
+        launchConfetti(90);
+      } else if (timedCorrect >= 10) {
+        launchConfetti(50);
+      }
+
+      const acc = timedAnswered > 0 ? Math.round((timedCorrect / timedAnswered) * 100) : 0;
+      openResultModal({
+        emoji: isNewRecord ? '🏆' : '⚡',
+        title: isNewRecord ? '¡NUEVO RÉCORD!' : '¡Tiempo terminado!',
+        sub: isNewRecord
+          ? `¡Increíble, ${appData.playerName}! Superaste tu marca anterior (${prevRecord}).`
+          : `¡Buen entrenamiento espacial, ${appData.playerName}!`,
+        kpis: [
+          { val: timedCorrect, label: 'Aciertos en 60s' },
+          { val: `${acc}%`, label: 'Precisión' },
+          { val: appData.timedRecords[recKey] || 0, label: 'Mejor Récord 🏆' },
+          { val: timedAnswered, label: 'Total respondidas' }
+        ],
+        mistakes: timedMistakes,
+        primaryLabel: '⚡ Repetir Reto 60s',
+        primaryFn: () => {
+          closeModal('modal-result');
+          startTimedRound();
+        }
+      });
+    }
+
+    function pickQuestionNumbers() {
+      const table = appData.selectedTable;
+      const mode = appData.selectedMode;
+      let a = 1, b = 1, badgeText = '';
+
+      if (mode === 'ordered') {
+        const seqLen = MOUNTAIN_SEQ.length;
+        if (table === 'mixed' || table === 'hard') {
+          let tIdx = Math.floor(mountainIndex / seqLen);
+          a = (tIdx % 10) + 1;
+          b = MOUNTAIN_SEQ[mountainIndex % seqLen];
+        } else {
+          a = parseInt(table, 10);
+          b = MOUNTAIN_SEQ[mountainIndex % seqLen];
+        }
+        const pos = (mountainIndex % seqLen) + 1;
+        const isDown = (mountainIndex % seqLen) >= 10;
+        badgeText = isDown ? `⬇️ De bajada (${pos}/${seqLen})` : `⬆️ Subiendo la montaña (${pos}/${seqLen})`;
+        return { a, b, display: `${a} × ${b}`, badgeText };
+      }
+
+      // Modo Aleatorio o Contrarreloj
+      // 1) Priorizar errores de la sesión actual (en modo aleatorio)
+      if (mode === 'random' && mistakesQueue.length > 0 && Math.random() < 0.42) {
+        const m = mistakesQueue.shift();
+        a = m.n1;
+        b = m.n2;
+        badgeText = '🎯 Repaso inteligente';
+        return { a, b, display: `${a} × ${b}`, badgeText };
+      }
+
+      // 2) Modo "Mis Difíciles"
+      if (table === 'hard') {
+        const weak = getWeakPairs(12);
+        if (weak.length > 0) {
+          let candidate = weak[Math.floor(Math.random() * weak.length)];
+          if (weak.length > 1 && `${candidate.a}x${candidate.b}` === lastPairSig) {
+            candidate = weak[(weak.indexOf(candidate) + 1) % weak.length];
+          }
+          a = candidate.a;
+          b = candidate.b;
+          badgeText = mode === 'timed' ? '⚡ ¡A toda velocidad!' : '🔥 Practicando difíciles';
+        } else {
+          // Si todavía no hay errores registrados, practicar las tablas clásicas 6–9
+          a = Math.floor(Math.random() * 4) + 6;
+          b = Math.floor(Math.random() * 9) + 2;
+          badgeText = mode === 'timed' ? '⚡ ¡A toda velocidad!' : '🎯 Reto tablas 6 al 9';
+        }
+      } else if (table === 'mixed') {
+        // Evitar repetir el mismo ejercicio dos veces seguidas
+        let tries = 0;
+        do {
+          a = Math.random() < 0.55 ? (Math.floor(Math.random() * 5) + 5) : (Math.floor(Math.random() * 10) + 1);
+          b = Math.floor(Math.random() * 10) + 1;
+          tries++;
+        } while (`${a}x${b}` === lastPairSig && tries < 6);
+        badgeText = mode === 'timed' ? '⚡ ¡A toda velocidad!' : '';
+      } else {
+        a = parseInt(table, 10);
+        let tries = 0;
+        do {
+          b = Math.floor(Math.random() * 10) + 1;
+          tries++;
+        } while (`${a}x${b}` === lastPairSig && tries < 6);
+        badgeText = mode === 'timed' ? '⚡ ¡A toda velocidad!' : '';
+      }
+
+      lastPairSig = `${a}x${b}`;
+      const display = (Math.random() > 0.5) ? `${b} × ${a}` : `${a} × ${b}`;
+      return { a, b, display, badgeText };
+    }
+
+    function nextQuestion() {
+      clearTimeout(autoAdvanceTimer);
+      if (appData.selectedMode === 'timed' && timedRemaining <= 0) return;
+
+      document.getElementById('btn-manual-next').classList.remove('show');
+      const q = pickQuestionNumbers();
+      num1 = q.a;
+      num2 = q.b;
+      correctAnswer = num1 * num2;
+      currentInput = '';
+      gameState = 'waiting';
+
+      document.getElementById('ui-question').textContent = q.display;
+      const badgeEl = document.getElementById('ui-stage-badge');
+      if (q.badgeText) {
+        badgeEl.textContent = q.badgeText;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+      renderAnswerDisplay();
+    }
+
+    // ============================================================
+    // ENTRADA DEL TECLADO INTEGRADO Y FÍSICO
+    // ============================================================
+    function pressDigit(d) {
+      if (gameState !== 'waiting') return;
+      unlockAudio();
+      if (currentInput.length >= 3) {
+        renderAnswerDisplay('shake');
+        return;
+      }
+      playTapSound();
+      currentInput += d;
+      renderAnswerDisplay();
+    }
+
+    function pressBackspace() {
+      if (gameState !== 'waiting') return;
+      unlockAudio();
+      if (currentInput.length === 0) return;
+      playDeleteSound();
+      currentInput = currentInput.slice(0, -1);
+      renderAnswerDisplay();
+    }
+
+    function submitAnswer() {
+      if (gameState === 'manualNext') {
+        nextQuestion();
+        return;
+      }
+      if (gameState !== 'waiting') return;
+      unlockAudio();
+
+      if (currentInput === '') {
+        renderAnswerDisplay('shake');
+        return;
+      }
+
+      const userAns = parseInt(currentInput, 10);
+      if (isNaN(userAns)) return;
+
+      const isCorrect = userAns === correctAnswer;
+      recordAttempt(num1, num2, isCorrect);
+
+      if (isCorrect) {
+        handleCorrectAnswer();
+      } else {
+        handleWrongAnswer(userAns);
+      }
+    }
+
+    function handleCorrectAnswer() {
+      gameState = 'locked';
+      playSuccessSound();
+      renderAnswerDisplay('is-correct');
+
+      sessionStreak++;
+      if (sessionStreak > appData.bestStreak) {
+        appData.bestStreak = sessionStreak;
+      }
+
+      let pts = 10;
+      if (sessionStreak >= 3) pts = 15;
+      if (sessionStreak >= 6) pts = 25;
+
+      sessionScore += pts;
+      appData.totalXp += 15;
+      saveData();
+
+      if (appData.selectedMode === 'timed') {
+        timedCorrect++;
+        timedAnswered++;
+        updateHeaderAndHud();
+        showStageToast(`⚡ ¡Bien! +1`, 'ok', 420);
+        autoAdvanceTimer = setTimeout(nextQuestion, 230);
+        return;
+      }
+
+      // Modo normal / Montaña
+      levelXp = Math.min(LEVEL_MAX_XP, levelXp + 25);
+      if (appData.selectedMode === 'ordered') {
+        mountainIndex++;
+      }
+
+      updateHeaderAndHud();
+
+      // Celebración especial al dominar 500 XP
+      if (levelXp >= LEVEL_MAX_XP && !levelMasteredNotified) {
+        levelMasteredNotified = true;
+        playVictorySound();
+        launchConfetti(90);
+        setTimeout(() => {
+          openResultModal({
+            emoji: '🏆',
+            title: '¡NIVEL DOMINADO!',
+            sub: `¡Felicidades, ${appData.playerName}! Llegaste a ${LEVEL_MAX_XP} XP en esta misión.`,
+            kpis: [
+              { val: sessionScore, label: 'Puntos de sesión' },
+              { val: sessionStreak, label: 'Racha actual 🔥' }
+            ],
+            mistakes: [],
+            primaryLabel: '🚀 Seguir practicando',
+            primaryFn: () => {
+              closeModal('modal-result');
+              nextQuestion();
+            }
+          });
+        }, 450);
+        return;
+      }
+
+      if (sessionStreak > 0 && sessionStreak % 10 === 0) {
+        launchConfetti(45);
+        showStageToast(`🔥 ¡Racha de ${sessionStreak}! +${pts} pts`, 'ok', 950);
+      } else {
+        showStageToast(`🌟 ¡Excelente! +${pts} pts`, 'ok', 750);
+      }
+
+      if (appData.autoAdvance) {
+        autoAdvanceTimer = setTimeout(nextQuestion, 680);
+      } else {
+        gameState = 'manualNext';
+        document.getElementById('btn-manual-next').classList.add('show');
+      }
+    }
+
+    function handleWrongAnswer(userAns) {
+      gameState = 'locked';
+      playErrorSound();
+      renderAnswerDisplay('is-wrong');
+      sessionStreak = 0;
+
+      if (appData.selectedMode === 'timed') {
+        timedAnswered++;
+        timedMistakes.push({ n1: num1, n2: num2, userAns, correct: correctAnswer });
+        updateHeaderAndHud();
+        showStageToast(`Era ${correctAnswer} (${num1}×${num2})`, 'err', 950);
+        autoAdvanceTimer = setTimeout(nextQuestion, 950);
+        return;
+      }
+
+      // Modo normal / Montaña: mostrar modal con corrección tachada + Truco Maestro
+      levelXp = Math.max(0, levelXp - 10);
+      if (appData.selectedMode !== 'ordered') {
+        mistakesQueue.push({ n1: num1, n2: num2 });
+      }
+      updateHeaderAndHud();
+
+      setTimeout(playMagicSound, 380);
+
+      document.getElementById('trick-title').textContent = `¡Casi, ${appData.playerName}! Revisa esto:`;
+      document.getElementById('trick-wrong-eq').innerHTML =
+        `${num1} × ${num2} = <span class="strikethrough">${userAns}</span>`;
+      document.getElementById('trick-right-eq').innerHTML =
+        `${num1} × ${num2} = <strong>${correctAnswer}</strong>`;
+      document.getElementById('trick-strategy').innerHTML = getStrategy(num1, num2);
+
+      openModal('modal-trick');
+    }
+
+    function closeTrickAndNext() {
+      closeModal('modal-trick');
+      nextQuestion();
+    }
+
+    // ============================================================
+    // MODALES: APERTURA, CIERRE Y CONTROLES
+    // ============================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function isAnyModalOpen() {
+      return !!document.querySelector('.modal-backdrop.open');
+    }
+
+    function toggleSound() {
+      unlockAudio();
+      appData.sound = !appData.sound;
+      saveData();
+      updateHeaderAndHud();
+      if (appData.sound) playTapSound();
+    }
+
+    function toggleTheme() {
+      appData.theme = appData.theme === 'dark' ? 'light' : 'dark';
+      saveData();
+      applyTheme();
+      playTapSound();
+    }
+
+    function toggleAutoAdvance() {
+      appData.autoAdvance = !appData.autoAdvance;
+      saveData();
+      updatePrefButtons();
+      playTapSound();
+    }
+
+    function updatePrefButtons() {
+      const autoBtn = document.getElementById('pref-autoadvance');
+      autoBtn.textContent = appData.autoAdvance ? '⚡ Activado' : '👆 Manual';
+      autoBtn.classList.toggle('active', appData.autoAdvance);
+      applyTheme();
+    }
+
+    // ============================================================
+    // MODAL DE AJUSTES Y MISIÓN
+    // ============================================================
+    function openSettingsModal(focusName = false) {
+      if (appData.selectedMode === 'timed' && timedInterval) {
+        // Evitar que el cronómetro corra detrás de ajustes
+        resetSession(true);
+      }
+      draftTable = appData.selectedTable;
+      draftMode = appData.selectedMode;
+      draftAvatar = appData.avatar || '🚀';
+
+      const nameInput = document.getElementById('input-player-name');
+      nameInput.value = appData.playerName || 'Delfinito';
+
+      renderSettingsSelections();
+      updatePrefButtons();
+      updateInstallButtonState();
+      document.getElementById('ui-version-badge').textContent = `v${APP_VERSION}`;
+
+      openModal('modal-settings');
+      if (focusName) {
+        setTimeout(() => nameInput.focus(), 180);
+      }
+    }
+
+    function renderSettingsSelections() {
+      // Avatars
+      const avBox = document.getElementById('avatar-picker');
+      avBox.innerHTML = AVATARS.map((av) =>
+        `<button type="button" class="avatar-opt ${draftAvatar === av ? 'selected' : ''}" onclick="selectAvatar('${av}')">${av}</button>`
+      ).join('');
+
+      // Tablas 1 al 10
+      const tGrid = document.getElementById('settings-table-grid');
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        const val = String(i);
+        html += `<button type="button" class="table-chip ${draftTable === val ? 'selected' : ''}" onclick="selectTable('${val}')">×${i}</button>`;
+      }
+      tGrid.innerHTML = html;
+      document.getElementById('chip-mixed').classList.toggle('selected', draftTable === 'mixed');
+      document.getElementById('chip-hard').classList.toggle('selected', draftTable === 'hard');
+
+      // Modos
+      ['random', 'ordered', 'timed'].forEach((m) => {
+        document.getElementById(`mode-${m}`).classList.toggle('selected', draftMode === m);
+      });
+    }
+
+    function selectAvatar(av) {
+      draftAvatar = av;
+      playTapSound();
+      renderSettingsSelections();
+    }
+
+    function selectTable(val) {
+      draftTable = val;
+      if (val === 'hard' && draftMode === 'ordered') {
+        draftMode = 'random';
+      }
+      playTapSound();
+      renderSettingsSelections();
+    }
+
+    function selectMode(val) {
+      draftMode = val;
+      if (val === 'ordered' && draftTable === 'hard') {
+        draftTable = 'mixed';
+      }
+      playTapSound();
+      renderSettingsSelections();
+    }
+
+    function saveSettingsAndPlay() {
+      const cleanName = document.getElementById('input-player-name').value.trim();
+      appData.playerName = cleanName || 'Delfinito';
+      appData.avatar = draftAvatar;
+      const changedMission = (appData.selectedTable !== draftTable || appData.selectedMode !== draftMode);
+      appData.selectedTable = draftTable;
+      appData.selectedMode = draftMode;
+      saveData();
+
+      closeModal('modal-settings');
+      if (changedMission || appData.selectedMode === 'timed') {
+        resetSession(true);
+      } else {
+        updateHeaderAndHud();
+      }
+    }
+
+    // ============================================================
+    // MODAL DE PROGRESO Y PANEL PARA PAPÁS
+    // ============================================================
+    function openProgressModal(initialTab = 'student') {
+      if (appData.selectedMode === 'timed' && timedInterval) {
+        resetSession(true);
+      }
+      document.getElementById('parent-delete-gate').classList.remove('open');
+      renderProgressViews();
+      switchProgressTab(initialTab);
+      openModal('modal-progress');
+    }
+
+    function switchProgressTab(tab) {
+      document.getElementById('tab-btn-student').classList.toggle('active', tab === 'student');
+      document.getElementById('tab-btn-parents').classList.toggle('active', tab === 'parents');
+      document.getElementById('tab-pane-student').classList.toggle('active', tab === 'student');
+      document.getElementById('tab-pane-parents').classList.toggle('active', tab === 'parents');
+    }
+
+    function renderProgressViews() {
+      const rank = getCurrentRank(appData.totalXp);
+      document.getElementById('prog-rank-ico').textContent = rank.ico;
+      document.getElementById('prog-rank-name').textContent = `${rank.name} — ${appData.playerName}`;
+      document.getElementById('prog-rank-sub').textContent = `${appData.totalXp} XP acumulados en total`;
+
+      const globalAcc = appData.totalAnswered > 0
+        ? Math.round((appData.totalCorrect / appData.totalAnswered) * 100)
+        : 0;
+      const bestTimed = Math.max(0, ...Object.values(appData.timedRecords || {}));
+
+      document.getElementById('kpi-accuracy').textContent = `${globalAcc}%`;
+      document.getElementById('kpi-correct').textContent = appData.totalCorrect;
+      document.getElementById('kpi-best-streak').textContent = appData.bestStreak;
+      document.getElementById('kpi-best-timed').textContent = bestTimed;
+
+      // Mapa de medallas 1 al 10
+      const grid = document.getElementById('prog-mastery-grid');
+      let gridHtml = '';
+      for (let i = 1; i <= 10; i++) {
+        const st = appData.tableStats[String(i)] || { answered: 0, correct: 0 };
+        const pct = st.answered > 0 ? Math.round((st.correct / st.answered) * 100) : 0;
+        const dominated = st.answered >= 10 && pct >= 85;
+        const inProgress = st.answered > 0 && !dominated;
+        const cls = dominated ? 'dominated' : (inProgress ? 'in-progress' : '');
+        const star = dominated ? '🏆' : (st.answered >= 5 && pct >= 70 ? '⭐' : (st.answered > 0 ? '🚀' : '⬜'));
+        gridHtml += `
+          <button type="button" class="mastery-tile ${cls}" onclick="jumpToTable('${i}')" title="Practicar tabla del ${i}">
+            <span class="mt-num">×${i}</span>
+            <span class="mt-star">${star}</span>
+            <span class="mt-pct">${st.answered > 0 ? pct + '%' : 'Nueva'}</span>
+          </button>`;
+      }
+      grid.innerHTML = gridHtml;
+
+      // Panel para Papás — Resumen de hoy
+      const todayData = appData.dailyLog[getTodayKey()] || { answered: 0, correct: 0 };
+      const todayAcc = todayData.answered > 0 ? Math.round((todayData.correct / todayData.answered) * 100) : 0;
+      document.getElementById('parent-today-count').textContent = todayData.answered;
+      document.getElementById('parent-today-acc').textContent = `${todayAcc}%`;
+
+      // Multiplicaciones difíciles
+      const weak = getWeakPairs(6);
+      const weakBox = document.getElementById('parent-weak-list');
+      const btnWeak = document.getElementById('btn-practice-weak');
+      if (weak.length === 0) {
+        weakBox.innerHTML = `
+          <div class="weak-item" style="justify-content:center; color:var(--text-muted); font-weight:700;">
+            🌟 ¡Aún no hay errores registrados! Conforme practique aparecerán aquí las multiplicaciones a reforzar.
+          </div>`;
+        btnWeak.textContent = '🎯 Practicar reto tablas 6 al 9';
+      } else {
+        weakBox.innerHTML = weak.map((w) => `
+          <div class="weak-item">
+            <span class="weak-eq">${w.a} × ${w.b} = <span class="weak-ans">${w.a * w.b}</span></span>
+            <span class="weak-meta">${w.wrong} ${w.wrong === 1 ? 'error' : 'errores'} / ${w.attempts}</span>
+          </div>`).join('');
+        btnWeak.textContent = '🎯 Practicar sus difíciles ahora';
+      }
+    }
+
+    function jumpToTable(tableStr) {
+      appData.selectedTable = tableStr;
+      if (appData.selectedMode === 'timed') appData.selectedMode = 'random';
+      saveData();
+      closeModal('modal-progress');
+      resetSession(true);
+    }
+
+    function launchWeakPractice() {
+      appData.selectedTable = 'hard';
+      appData.selectedMode = 'random';
+      saveData();
+      closeModal('modal-progress');
+      resetSession(true);
+    }
+
+    function resetCurrentSessionOnly() {
+      closeModal('modal-progress');
+      resetSession(true);
+      showStageToast('🔄 Partida reiniciada', 'ok', 1000);
+    }
+
+    function openParentDeleteGate() {
+      const a = Math.floor(Math.random() * 15) + 12;
+      const b = Math.floor(Math.random() * 15) + 11;
+      parentMathExpected = a + b;
+      document.getElementById('parent-gate-prompt').textContent =
+        `Verificación para papás: resuelve ${a} + ${b} para confirmar el borrado:`;
+      document.getElementById('parent-gate-input').value = '';
+      document.getElementById('parent-delete-gate').classList.add('open');
+    }
+
+    function confirmWipeAllData() {
+      const val = parseInt(document.getElementById('parent-gate-input').value, 10);
+      if (val !== parentMathExpected) {
+        document.getElementById('parent-gate-prompt').textContent =
+          '❌ Respuesta incorrecta. Intenta de nuevo para confirmar.';
+        return;
+      }
+      const keepName = appData.playerName;
+      const keepAvatar = appData.avatar;
+      const keepTheme = appData.theme;
+      appData = createDefaultData();
+      appData.playerName = keepName;
+      appData.avatar = keepAvatar;
+      appData.theme = keepTheme;
+      saveData();
+      closeModal('modal-progress');
+      resetSession(true);
+      showStageToast('🗑️ Historial reiniciado', 'ok', 1200);
+    }
+
+    // ============================================================
+    // MODAL DE RESULTADO (CONTRARRELOJ / NIVEL COMPLETADO)
+    // ============================================================
+    function openResultModal({ emoji, title, sub, kpis, mistakes, primaryLabel, primaryFn }) {
+      document.getElementById('res-emoji').textContent = emoji;
+      document.getElementById('res-title').textContent = title;
+      document.getElementById('res-sub').textContent = sub;
+
+      document.getElementById('res-kpis').innerHTML = kpis.map((k) => `
+        <div class="kpi-card">
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-label">${k.label}</div>
+        </div>`).join('');
+
+      const mWrap = document.getElementById('res-mistakes-wrap');
+      const mList = document.getElementById('res-mistakes-list');
+      if (mistakes && mistakes.length > 0) {
+        mWrap.style.display = 'flex';
+        mList.innerHTML = mistakes.map((m) => `
+          <div class="weak-item">
+            <span>${m.n1} × ${m.n2} = <span class="strikethrough">${m.userAns}</span> ➔ <strong style="color:var(--success);">${m.correct}</strong></span>
+          </div>`).join('');
+      } else {
+        mWrap.style.display = 'none';
+      }
+
+      document.getElementById('res-btn-primary').textContent = primaryLabel;
+      resultPrimaryAction = primaryFn;
+      openModal('modal-result');
+    }
+
+    function handleResultPrimary() {
+      if (typeof resultPrimaryAction === 'function') resultPrimaryAction();
+      else closeModal('modal-result');
+    }
+
+    // ============================================================
+    // TECLADO FÍSICO (PC / LAPTOP / IPAD CON TECLADO)
+    // ============================================================
+    window.addEventListener('keydown', (e) => {
+      // No interceptar cuando el usuario escribe en un campo de texto
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      // Si está abierto el modal de Truco Maestro, Enter o Espacio avanza
+      if (document.getElementById('modal-trick').classList.contains('open')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          closeTrickAndNext();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape' && isAnyModalOpen()) {
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => {
+          if (m.id !== 'modal-trick') m.classList.remove('open');
+        });
+        return;
+      }
+
+      if (isAnyModalOpen()) return;
+
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        pressDigit(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        pressBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (gameState === 'timedReady') startTimedRound();
+        else submitAnswer();
+      }
+    });
+
+    // ============================================================
+    // INSTALACIÓN PWA (ANDROID, PC Y GUÍA INTELIGENTE IPHONE)
+    // ============================================================
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonState();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonState();
+      showStageToast('🎉 ¡App instalada con éxito!', 'ok', 2000);
+    });
+
+    function updateInstallButtonState() {
+      const btn = document.getElementById('btn-install-app');
+      if (!btn) return;
+      if (isStandalone) {
+        btn.textContent = '✅ App instalada';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+      } else if (deferredInstallPrompt) {
+        btn.textContent = '📲 Instalar App';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else if (isIOS) {
+        btn.textContent = '📲 Instalar en iPhone';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        btn.textContent = '📲 Cómo instalar';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+    }
+
+    async function handleInstallAction() {
+      if (isStandalone) return;
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        updateInstallButtonState();
+      } else if (isIOS) {
+        closeModal('modal-settings');
+        openIosGuide();
+      } else {
+        document.getElementById('ui-update-status').textContent =
+          'En Chrome/Edge abre el menú (⋮) y elige “Instalar aplicación” o “Agregar a pantalla principal”.';
+      }
+    }
+
+    function openIosGuide() {
+      dismissIosPill();
+      openModal('modal-ios');
+    }
+
+    function dismissIosPill() {
+      document.getElementById('ios-install-pill').classList.remove('show');
+      try { sessionStorage.setItem('ios_pill_dismissed', '1'); } catch (e) {}
+    }
+
+    function maybeShowIosInstallPill() {
+      if (!isIOS || isStandalone) return;
+      try {
+        if (sessionStorage.getItem('ios_pill_dismissed') === '1') return;
+      } catch (e) {}
+      setTimeout(() => {
+        if (!isAnyModalOpen()) {
+          document.getElementById('ios-install-pill').classList.add('show');
+        }
+      }, 2200);
+    }
+
+    // ============================================================
+    // SERVICE WORKER + COMPROBACIÓN DE ACTUALIZACIONES EN GITHUB
+    // ============================================================
+    function showUpdateBanner(newVersion, notes) {
+      remotePendingVersion = newVersion || 'nueva';
+      const sub = document.getElementById('update-banner-sub');
+      if (newVersion && newVersion !== 'nueva') {
+        sub.textContent = notes
+          ? `v${newVersion}: ${notes}`
+          : `Versión v${newVersion} lista para instalar`;
+      } else {
+        sub.textContent = 'Toca “Actualizar” para cargar la versión más reciente';
+      }
+      document.getElementById('update-banner').classList.add('show');
+      document.getElementById('btn-settings').classList.add('has-notif');
+      const statusEl = document.getElementById('ui-update-status');
+      if (statusEl) {
+        statusEl.textContent = `✨ Nueva versión (${newVersion ? 'v' + newVersion : 'lista'}) disponible.`;
+      }
+    }
+
+    function dismissUpdateBanner() {
+      document.getElementById('update-banner').classList.remove('show');
+    }
+
+    async function applyAppUpdate() {
+      const btn = document.getElementById('btn-apply-update');
+      if (btn) {
+        btn.textContent = 'Actualizando...';
+        btn.disabled = true;
+      }
+
+      try {
+        if (swRegistration && swRegistration.waiting) {
+          swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          // Respaldo por si controllerchange tarda en algún iOS antiguo
+          setTimeout(() => window.location.reload(), 1600);
+          return;
+        }
+        // Si no había worker esperando aún, forzar actualización y limpiar cachés viejas
+        if (swRegistration) {
+          await swRegistration.update();
+          if (swRegistration.waiting) {
+            swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+            setTimeout(() => window.location.reload(), 1600);
+            return;
+          }
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch (e) {}
+      window.location.reload();
+    }
+
+    async function checkForUpdates(manual = false) {
+      const now = Date.now();
+      if (!manual && now - lastUpdateCheckAt < 60000) return;
+      lastUpdateCheckAt = now;
+
+      const statusEl = document.getElementById('ui-update-status');
+      if (manual && statusEl) {
+        statusEl.textContent = '🔎 Buscando actualizaciones en GitHub...';
+      }
+
+      if (!navigator.onLine) {
+        if (manual && statusEl) {
+          statusEl.textContent = '📡 Sin conexión a internet. Puedes seguir jugando offline.';
+        }
+        return;
+      }
+
+      let found = false;
+
+      // 1) Comprobar Service Worker registrado
+      try {
+        if (swRegistration) {
+          await swRegistration.update();
+          if (swRegistration.waiting) {
+            found = true;
+            showUpdateBanner(remotePendingVersion, '');
+          }
+        }
+      } catch (e) {}
+
+      // 2) Comprobar version.json directo de red (sin caché)
+      try {
+        if (location.protocol.startsWith('http')) {
+          const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.version && data.version !== APP_VERSION) {
+              found = true;
+              showUpdateBanner(data.version, data.notes || '');
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (manual && !found && statusEl) {
+        statusEl.textContent = `✅ ¡Tienes la última versión instalada (v${APP_VERSION})!`;
+      }
+    }
+
+    function initServiceWorker() {
+      if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) {
+        return;
+      }
+
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+          swRegistration = reg;
+
+          if (reg.waiting) {
+            showUpdateBanner('', '');
+          }
+
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner(remotePendingVersion || '', '');
+              }
+            });
+          });
+
+          // Comprobar actualizaciones al arrancar y al volver a abrir la app
+          setTimeout(() => checkForUpdates(false), 2000);
+        } catch (e) {
+          // Falla silenciosa si el entorno no permite SW
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForUpdates(false);
+        }
+      });
+    }
+
+    // ============================================================
+    // INICIALIZACIÓN DE LA APP
+    // ============================================================
+    function initApp() {
+      applyTheme();
+      updateHeaderAndHud();
+      updateInstallButtonState();
+      resetSession(true);
+      initServiceWorker();
+      maybeShowIosInstallPill();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
