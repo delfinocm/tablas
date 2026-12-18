@@ -1,7 +1,7 @@
 // ============================================================
 // Misión: Maestros de las Tablas — Service Worker Resiliente
 // ============================================================
-const CACHE_VERSION = '2.0.1';
+const CACHE_VERSION = '2.0.2';
 const CACHE_NAME = 'mision-tablas-v' + CACHE_VERSION;
 
 const CORE_ASSETS = [
@@ -15,7 +15,6 @@ const CORE_ASSETS = [
   './icons/icon.svg'
 ];
 
-// Respaldo garantizado: evita que Chrome o Safari lancen ERR_FAILED
 const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -23,7 +22,7 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Misión: Maestros de las Tablas</title>
   <style>
-    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#0b1128; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; padding:24px; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b1128; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; padding:24px; }
     .box { max-width:340px; background:#151e45; border:1px solid rgba(148,163,255,.3); border-radius:20px; padding:24px; }
     h1 { font-size:1.3rem; margin:0 0 8px; }
     p { font-size:.92rem; color:#a5b4fc; margin:0 0 18px; line-height:1.4; }
@@ -39,7 +38,6 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-// Limpia respuestas redirigidas para evitar bloqueos de navegación (ERR_FAILED)
 async function cleanResponse(response) {
   if (!response || !response.redirected) return response;
   const body = await response.blob();
@@ -50,28 +48,24 @@ async function cleanResponse(response) {
   });
 }
 
-// Instalación tolerante a fallos: cada archivo se guarda de forma independiente
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.allSettled(
         CORE_ASSETS.map(async (asset) => {
           try {
-            const res = await fetch(asset, { cache: 'reload' });
+            const res = await fetch(asset, { cache: 'no-store' });
             if (res && res.ok) {
               const cleaned = await cleanResponse(res);
               await cache.put(asset, cleaned);
             }
-          } catch (e) {
-            // Un archivo fallido nunca cancela el guardado de index.html
-          }
+          } catch (e) {}
         })
       );
     })
   );
 });
 
-// Activar y limpiar cachés de versiones anteriores
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -84,21 +78,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Activación inmediata al tocar "Actualizar"
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-// Manejo de peticiones blindado contra ERR_FAILED
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
 
-  // 1. version.json siempre consulta la red
+  // 1. version.json siempre directo de red
   if (url.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', {
@@ -111,11 +103,25 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  // 2. Apertura principal de la app (navegación)
+  // 2. Navegación principal (index.html)
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const isForceUpdate = url.searchParams.has('force_update');
+      const cache = await caches.open(CACHE_NAME);
+
+      if (isForceUpdate) {
+        try {
+          const fresh = await fetch('./index.html?t=' + Date.now(), { cache: 'no-store' });
+          if (fresh && fresh.ok) {
+            const cleaned = await cleanResponse(fresh);
+            await cache.put('./index.html', cleaned.clone());
+            await cache.put('./', cleaned.clone());
+            return cleaned;
+          }
+        } catch (e) {}
+      }
+
       try {
-        const cache = await caches.open(CACHE_NAME);
         const cached =
           (await cache.match('./index.html', { ignoreSearch: true })) ||
           (await cache.match('./', { ignoreSearch: true })) ||
@@ -125,11 +131,11 @@ self.addEventListener('fetch', (event) => {
           return cached;
         }
 
-        // Auto-reparación: si no estaba en caché, la descarga y la guarda
-        const networkRes = await fetch(req);
+        const networkRes = await fetch('./index.html', { cache: 'reload' });
         if (networkRes && networkRes.ok) {
           const cleaned = await cleanResponse(networkRes);
           cache.put('./index.html', cleaned.clone()).catch(() => {});
+          cache.put('./', cleaned.clone()).catch(() => {});
           return cleaned;
         }
         return networkRes;
@@ -146,7 +152,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Resto de archivos (íconos, manifest, etc.)
+  // 3. Resto de archivos (íconos, manifest)
   event.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) return cached;

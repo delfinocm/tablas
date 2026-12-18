@@ -26,6 +26,7 @@
        ============================================================ */
     :root,
     [data-theme="dark"] {
+      --bg-base: #070a1c;
       --bg-grad: radial-gradient(circle at 20% 15%, #1e296b 0%, #0d1333 48%, #070a1c 100%);
       --surface: rgba(20, 29, 68, 0.82);
       --surface-solid: #151e45;
@@ -56,6 +57,7 @@
     }
 
     [data-theme="light"] {
+      --bg-base: #f5f3ff;
       --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 52%, #f5f3ff 100%);
       --surface: rgba(255, 255, 255, 0.92);
       --surface-solid: #ffffff;
@@ -93,20 +95,42 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-grad);
+      background: transparent;
       color: var(--text);
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    /* Fondo fijo extendido: evita franja blanca inferior en iPhone con viewport-fit=cover */
+    .bg-layer {
+      position: fixed;
+      top: -60px;
+      left: 0;
+      right: 0;
+      bottom: -60px;
+      background: var(--bg-grad);
+      pointer-events: none;
+      z-index: 0;
     }
 
     input, textarea {
@@ -152,22 +176,22 @@
        MAIN APP SHELL (FITS 100% ON SCREEN WITHOUT SCROLL)
        ============================================================ */
     .app-shell {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: 1;
       width: 100%;
       max-width: 500px;
       height: 100%;
-      height: 100dvh;
       margin: 0 auto;
       padding:
         max(8px, env(safe-area-inset-top))
         max(12px, env(safe-area-inset-right))
-        max(10px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-bottom))
         max(12px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: clamp(6px, 1.1dvh, 12px);
+      gap: clamp(6px, calc(var(--vh, 1vh) * 1.05), 11px);
     }
 
     @media (min-width: 600px) and (min-height: 760px) {
@@ -346,13 +370,13 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: clamp(8px, 1.2dvh, 11px) 12px;
+      padding: clamp(7px, calc(var(--vh, 1vh) * 1.1), 10px) 12px;
       box-shadow: var(--card-shadow);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
-      gap: clamp(6px, 0.9dvh, 9px);
+      gap: clamp(5px, calc(var(--vh, 1vh) * 0.85), 8px);
       flex-shrink: 0;
     }
 
@@ -462,7 +486,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: clamp(10px, 1.8dvh, 20px) 16px;
+      padding: clamp(8px, calc(var(--vh, 1vh) * 1.5), 18px) 16px;
       box-shadow: var(--card-shadow);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -472,7 +496,7 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
-      gap: clamp(6px, 1.2dvh, 14px);
+      gap: clamp(6px, calc(var(--vh, 1vh) * 1.1), 12px);
     }
 
     .stage-badge {
@@ -525,7 +549,7 @@
 
     .answer-display {
       min-width: clamp(118px, 34vw, 154px);
-      height: clamp(54px, 8.2dvh, 72px);
+      height: clamp(48px, calc(var(--vh, 1vh) * 7.6), 68px);
       border-radius: 18px;
       border: 2.5px solid var(--primary);
       background: var(--surface-subtle);
@@ -582,7 +606,7 @@
     /* Inline toast feedback inside stage (never changes height!) */
     .stage-toast {
       position: absolute;
-      bottom: clamp(8px, 1.3dvh, 14px);
+      bottom: clamp(6px, calc(var(--vh, 1vh) * 1.1), 12px);
       left: 50%;
       transform: translateX(-50%) translateY(14px);
       opacity: 0;
@@ -688,13 +712,13 @@
     .keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: clamp(7px, 1.1dvh, 10px);
+      gap: clamp(6px, calc(var(--vh, 1vh) * 1.0), 10px);
       flex-shrink: 0;
       width: 100%;
     }
 
     .key-btn {
-      height: clamp(48px, 7.3dvh, 64px);
+      height: clamp(46px, calc(var(--vh, 1vh) * 7.1), 62px);
       border-radius: 16px;
       border: 1px solid var(--key-border);
       background: var(--key-bg);
@@ -764,7 +788,7 @@
     .modal-card {
       width: 100%;
       max-width: 460px;
-      max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      max-height: calc(100% - 8px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: var(--surface-solid);
@@ -1351,6 +1375,7 @@
   </style>
 </head>
 <body>
+  <div class="bg-layer" aria-hidden="true"></div>
   <div class="starfield" aria-hidden="true"></div>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
@@ -1551,7 +1576,7 @@
       <div class="app-meta-card">
         <div class="app-meta-header">
           <span>🚀 Estado de la App</span>
-          <span class="version-pill" id="ui-version-badge">v2.0.0</span>
+          <span class="version-pill" id="ui-version-badge">v2.0.2</span>
         </div>
         <div class="update-status-msg" id="ui-update-status">Lista para funcionar incluso sin internet.</div>
         <div class="app-meta-btns">
@@ -1709,7 +1734,7 @@
     // ============================================================
     // CONSTANTES GLOBALES Y VERSIÓN DE LA APP
     // ============================================================
-    const APP_VERSION = '2.0.0';
+    const APP_VERSION = '2.0.2';
     const STORAGE_KEY = 'mision_tablas_pwa_v2';
     const LEVEL_MAX_XP = 500;
     const TIMED_SECONDS = 60;
@@ -2941,10 +2966,26 @@
     }
 
     // ============================================================
+    // SINCRONIZACIÓN DE PANTALLA (ANDROID + IPHONE SIN DESBORDE)
+    // ============================================================
+    function syncViewportUnit() {
+      const active = document.activeElement;
+      const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const h = window.innerHeight || document.documentElement.clientHeight || 700;
+      document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+    }
+
+    window.addEventListener('resize', syncViewportUnit, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportUnit, 150), { passive: true });
+
+    // ============================================================
     // SERVICE WORKER + COMPROBACIÓN DE ACTUALIZACIONES EN GITHUB
     // ============================================================
+    let manualUpdateInProgress = false;
+
     function showUpdateBanner(newVersion, notes) {
-      remotePendingVersion = newVersion || 'nueva';
+      remotePendingVersion = (newVersion || '').trim() || 'nueva';
       const sub = document.getElementById('update-banner-sub');
       if (newVersion && newVersion !== 'nueva') {
         sub.textContent = notes
@@ -2966,6 +3007,7 @@
     }
 
     async function applyAppUpdate() {
+      manualUpdateInProgress = true;
       const btn = document.getElementById('btn-apply-update');
       if (btn) {
         btn.textContent = 'Actualizando...';
@@ -2973,27 +3015,32 @@
       }
 
       try {
-        if (swRegistration && swRegistration.waiting) {
-          swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-          // Respaldo por si controllerchange tarda en algún iOS antiguo
-          setTimeout(() => window.location.reload(), 1600);
-          return;
+        if (remotePendingVersion) {
+          sessionStorage.setItem('mision_tablas_just_updated_to', remotePendingVersion);
         }
-        // Si no había worker esperando aún, forzar actualización y limpiar cachés viejas
+      } catch (e) {}
+
+      try {
+        // 1) Activar nuevo Service Worker si está esperando
         if (swRegistration) {
-          await swRegistration.update();
+          await swRegistration.update().catch(() => {});
           if (swRegistration.waiting) {
             swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-            setTimeout(() => window.location.reload(), 1600);
-            return;
+            await new Promise((r) => setTimeout(r, 350));
           }
         }
+        // 2) Limpiar cachés viejas de la app
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map((k) => caches.delete(k)));
         }
       } catch (e) {}
-      window.location.reload();
+
+      // 3) Recarga con parámetro único para saltar la caché HTTP de Safari/Chrome/GitHub
+      const basePath = window.location.pathname.endsWith('/')
+        ? window.location.pathname + 'index.html'
+        : window.location.pathname;
+      window.location.replace(`${basePath}?force_update=${Date.now()}`);
     }
 
     async function checkForUpdates(manual = false) {
@@ -3014,31 +3061,56 @@
       }
 
       let found = false;
+      let swWaiting = false;
 
       // 1) Comprobar Service Worker registrado
       try {
         if (swRegistration) {
           await swRegistration.update();
           if (swRegistration.waiting) {
-            found = true;
-            showUpdateBanner(remotePendingVersion, '');
+            swWaiting = true;
           }
         }
       } catch (e) {}
 
       // 2) Comprobar version.json directo de red (sin caché)
+      let remoteVer = '';
+      let remoteNotes = '';
       try {
         if (location.protocol.startsWith('http')) {
           const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
             const data = await res.json();
-            if (data && data.version && data.version !== APP_VERSION) {
-              found = true;
-              showUpdateBanner(data.version, data.notes || '');
+            if (data && data.version) {
+              remoteVer = String(data.version).trim();
+              remoteNotes = data.notes || '';
             }
           }
         }
       } catch (e) {}
+
+      const hasNewerVersion = !!(remoteVer && remoteVer !== APP_VERSION);
+
+      if (hasNewerVersion || swWaiting) {
+        let justAppliedSame = false;
+        try {
+          justAppliedSame = !manual && remoteVer && sessionStorage.getItem('mision_tablas_just_updated_to') === remoteVer;
+        } catch (e) {}
+
+        if (justAppliedSame && !swWaiting) {
+          // Evita bucle infinito si GitHub CDN aún está propagando el archivo
+          if (statusEl) {
+            statusEl.textContent = `⏳ Actualización v${remoteVer} en propagación. Intenta de nuevo en 1 minuto.`;
+          }
+        } else {
+          found = true;
+          showUpdateBanner(hasNewerVersion ? remoteVer : '', remoteNotes);
+        }
+      } else {
+        dismissUpdateBanner();
+        document.getElementById('btn-settings').classList.remove('has-notif');
+        try { sessionStorage.removeItem('mision_tablas_just_updated_to'); } catch (e) {}
+      }
 
       if (manual && !found && statusEl) {
         statusEl.textContent = `✅ ¡Tienes la última versión instalada (v${APP_VERSION})!`;
@@ -3052,9 +3124,12 @@
 
       let reloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloading) return;
+        if (reloading || manualUpdateInProgress) return;
         reloading = true;
-        window.location.reload();
+        const basePath = window.location.pathname.endsWith('/')
+          ? window.location.pathname + 'index.html'
+          : window.location.pathname;
+        window.location.replace(`${basePath}?force_update=${Date.now()}`);
       });
 
       window.addEventListener('load', async () => {
@@ -3076,15 +3151,13 @@
             });
           });
 
-          // Comprobar actualizaciones al arrancar y al volver a abrir la app
-          setTimeout(() => checkForUpdates(false), 2000);
-        } catch (e) {
-          // Falla silenciosa si el entorno no permite SW
-        }
+          setTimeout(() => checkForUpdates(false), 1800);
+        } catch (e) {}
       });
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
+          syncViewportUnit();
           checkForUpdates(false);
         }
       });
@@ -3094,6 +3167,14 @@
     // INICIALIZACIÓN DE LA APP
     // ============================================================
     function initApp() {
+      // Limpiar parámetro temporal tras una actualización forzada
+      try {
+        if (window.location.search.includes('force_update=')) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      } catch (e) {}
+
+      syncViewportUnit();
       applyTheme();
       updateHeaderAndHud();
       updateInstallButtonState();
