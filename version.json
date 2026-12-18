@@ -1,5 +1,5 @@
 {
-  "version": "2.0.2",
+  "version": "2.0.3",
   "releaseDate": "2026-12-18",
-  "notes": "Ajuste exacto de pantalla en Android e iPhone y actualización sin bucles."
+  "notes": "Aprovechamiento completo de la pantalla inferior en iPhone sin afectar Android."
 }

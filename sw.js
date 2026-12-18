@@ -1,7 +1,7 @@
 // ============================================================
 // Misión: Maestros de las Tablas — Service Worker Resiliente
 // ============================================================
-const CACHE_VERSION = '2.0.2';
+const CACHE_VERSION = '2.0.3';
 const CACHE_NAME = 'mision-tablas-v' + CACHE_VERSION;
 
 const CORE_ASSETS = [

@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0b1128" id="meta-theme-color">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Tablas 🚀">
   <meta name="format-detection" content="telephone=no">
 
@@ -57,8 +57,8 @@
     }
 
     [data-theme="light"] {
-      --bg-base: #f5f3ff;
-      --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 52%, #f5f3ff 100%);
+      --bg-base: #e8f1fe;
+      --bg-grad: linear-gradient(180deg, #e8f1fe 0%, #eef2ff 50%, #eaefff 100%);
       --surface: rgba(255, 255, 255, 0.92);
       --surface-solid: #ffffff;
       --surface-elevated: #f8fafc;
@@ -102,6 +102,47 @@
       height: 100%;
       overflow: hidden;
       background-color: var(--bg-base);
+      background-image: var(--bg-grad);
+    }
+
+    /* Probe oculto para medir 100lvh y safe-area-insets reales en iOS */
+    #vp-probe {
+      position: fixed;
+      top: 0;
+      left: -9999px;
+      width: 0;
+      height: 100vh;
+      height: 100lvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* Corrección específica para PWA instalada en iPhone (sin afectar Android) */
+    html.ios-standalone,
+    html.ios-standalone body {
+      height: var(--app-h, 100vh);
+      min-height: var(--app-h, 100vh);
+    }
+    html.ios-standalone body {
+      position: relative;
+      inset: auto;
+      overflow: hidden;
+    }
+    html.ios-standalone .bg-layer {
+      top: -80px;
+      bottom: -80px;
+      height: calc(var(--app-h, 100vh) + 160px);
+    }
+    html.ios-standalone .app-shell {
+      position: relative;
+      inset: auto;
+      height: var(--app-h, 100vh);
+      padding-bottom: var(--ios-pad-bottom, 14px);
+    }
+    html.ios-standalone .key-btn {
+      height: clamp(50px, calc(var(--vh, 1vh) * 7.6), 68px);
     }
 
     body {
@@ -1375,6 +1416,7 @@
   </style>
 </head>
 <body>
+  <div id="vp-probe" aria-hidden="true"></div>
   <div class="bg-layer" aria-hidden="true"></div>
   <div class="starfield" aria-hidden="true"></div>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -1576,7 +1618,7 @@
       <div class="app-meta-card">
         <div class="app-meta-header">
           <span>🚀 Estado de la App</span>
-          <span class="version-pill" id="ui-version-badge">v2.0.2</span>
+          <span class="version-pill" id="ui-version-badge">v2.0.3</span>
         </div>
         <div class="update-status-msg" id="ui-update-status">Lista para funcionar incluso sin internet.</div>
         <div class="app-meta-btns">
@@ -1734,7 +1776,7 @@
     // ============================================================
     // CONSTANTES GLOBALES Y VERSIÓN DE LA APP
     // ============================================================
-    const APP_VERSION = '2.0.2';
+    const APP_VERSION = '2.0.3';
     const STORAGE_KEY = 'mision_tablas_pwa_v2';
     const LEVEL_MAX_XP = 500;
     const TIMED_SECONDS = 60;
@@ -2081,7 +2123,7 @@
       document.documentElement.setAttribute('data-theme', appData.theme);
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) {
-        metaTheme.setAttribute('content', appData.theme === 'dark' ? '#0b1128' : '#e0f2fe');
+        metaTheme.setAttribute('content', appData.theme === 'dark' ? '#0b1128' : '#e8f1fe');
       }
       const prefBtn = document.getElementById('pref-theme');
       if (prefBtn) {
@@ -2972,8 +3014,51 @@
       const active = document.activeElement;
       const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      const h = window.innerHeight || document.documentElement.clientHeight || 700;
-      document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+
+      const innerH = window.innerHeight || document.documentElement.clientHeight || 700;
+      let targetH = innerH;
+
+      if (isIOS && isStandalone) {
+        document.documentElement.classList.add('ios-standalone');
+
+        const probe = document.getElementById('vp-probe');
+        let lvhH = innerH;
+        let safeTop = 0;
+        let safeBottom = 0;
+
+        if (probe) {
+          const rect = probe.getBoundingClientRect();
+          if (rect.height > 0) lvhH = Math.round(rect.height);
+          const cs = window.getComputedStyle(probe);
+          safeTop = parseFloat(cs.paddingTop) || 0;
+          safeBottom = parseFloat(cs.paddingBottom) || 0;
+        }
+
+        const scrH = Math.max(window.screen.height || 0, window.screen.availHeight || 0);
+        // Si iOS inició el WebView debajo de la Dynamic Island (safeTop < 10), el máximo real disponible es scrH - 62
+        const maxSafeH = scrH > 0 ? (safeTop < 10 ? scrH - 62 : scrH) : lvhH;
+
+        if (lvhH > innerH + 10) {
+          // 100lvh llega hasta el borde inferior real de la pantalla: expandimos sin pasarnos
+          targetH = Math.min(lvhH, maxSafeH);
+          const padB = safeBottom > 0 ? Math.max(12, Math.min(safeBottom - 8, 22)) : 12;
+          document.documentElement.style.setProperty('--ios-pad-bottom', padB + 'px');
+        } else if (scrH > 0 && (scrH - innerH) > 95 && safeTop < 10) {
+          // iOS ya recortó el WebView arriba de la barra de gestos: eliminamos el doble relleno inferior
+          targetH = innerH;
+          document.documentElement.style.setProperty('--ios-pad-bottom', '6px');
+        } else {
+          targetH = innerH;
+          const padB = safeBottom > 0 ? Math.max(10, Math.min(safeBottom - 10, 20)) : 12;
+          document.documentElement.style.setProperty('--ios-pad-bottom', padB + 'px');
+        }
+
+        document.documentElement.style.setProperty('--app-h', targetH + 'px');
+      } else {
+        document.documentElement.classList.remove('ios-standalone');
+      }
+
+      document.documentElement.style.setProperty('--vh', (targetH * 0.01) + 'px');
     }
 
     window.addEventListener('resize', syncViewportUnit, { passive: true });
@@ -3158,6 +3243,7 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           syncViewportUnit();
+      if (isIOS) setTimeout(syncViewportUnit, 250);
           checkForUpdates(false);
         }
       });
