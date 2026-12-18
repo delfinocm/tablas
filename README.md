@@ -1,4 +1,4 @@
-# 🚀 Misión: Maestros de las Tablas (PWA v2.0.0)
+# 🚀 Misión: Maestros de las Tablas (PWA v2.0.1)
 
 Aplicación web progresiva (**PWA**) espacial diseñada para dominar las tablas de multiplicar del **1 al 10** sin desplazamiento (*zero-scroll*) en iPhone, Android y PC.
 
